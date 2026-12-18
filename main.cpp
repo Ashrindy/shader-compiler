@@ -14,7 +14,7 @@ int main(int argc, char** argv) {
 
     for (auto& file : std::filesystem::directory_iterator{ shaderFolder }) {
         std::string extension{ file.path().extension().string() };
-        if (extension != ".vert" && extension != ".frag") continue;
+        if (extension != ".vert" && extension != ".frag" && extension != ".comp") continue;
 
         std::filesystem::path spvPath{ file.path() };
         spvPath.replace_extension(".spv");
