@@ -14,14 +14,17 @@ int main(int argc, char** argv) {
 
     for (auto& file : std::filesystem::directory_iterator{ shaderFolder }) {
         std::string extension{ file.path().extension().string() };
-        if (extension != ".vert" && extension != ".frag" && extension != ".comp") continue;
+        if (extension != ".vert" && extension != ".frag" && extension != ".comp" && extension != ".slang") continue;
 
         std::filesystem::path spvPath{ file.path() };
         spvPath.replace_extension(".spv");
         printf("[shader-compiler] Compiling shader: %s\n", file.path().filename().string().c_str());
 
         char buffer[0x200];
-        snprintf(buffer, sizeof(buffer), "glslang -V %s -o %s", file.path().string().c_str(), spvPath.string().c_str());
+        if (extension != ".slang")
+            snprintf(buffer, sizeof(buffer), "glslang -V %s -o %s", file.path().string().c_str(), spvPath.string().c_str());
+        else
+            snprintf(buffer, sizeof(buffer), "slangc %s -target spirv -O3 -o %s", file.path().string().c_str(), spvPath.string().c_str());
 
         system(buffer);
 
